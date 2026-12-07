@@ -1,6 +1,7 @@
 const express = require("express");
 const authMiddleware = require("../middlewares/authMiddleware");
 const requireAdmin = require("../middlewares/requireAdmin");
+const requireCustomer = require("../middlewares/requireCustomer");
 const {
     postUserController,
     verifyUserEmailController,
@@ -31,7 +32,7 @@ router.post("/register", postUserController);
 router.post("/login", postUserLoginController);
 
 // Delete own account (logged user)
-router.delete("/removeUser", authMiddleware, removeOwnUserController);
+router.delete("/removeUser", authMiddleware, removeOwnUserController, requireCustomer);
 
 // Verify email
 router.get("/verify-email", verifyUserEmailController);

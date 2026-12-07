@@ -30,7 +30,17 @@ async function quoteSalesController(req, res) {
 
 async function createSaleController(req, res) {
     try {
-        const data = await createSaleService(req.body);
+        const userId =
+            req.user?.type === "admin"
+                ? null
+                : req.user?.id ?? null;
+
+        const payload = {
+            ...req.body,
+            user_id: userId,
+        };
+
+        const data = await createSaleService(payload);
 
         if (data?.msg) {
             return res.status(data.status || 400).json({ msg: data.msg });
@@ -40,7 +50,10 @@ async function createSaleController(req, res) {
     } catch (e) {
         console.error(e);
         const status = e.statusCode || 500;
-        return res.status(status).json({ msg: e.message || "Failed to create sale" });
+
+        return res.status(status).json({
+            msg: e.message || "Failed to create sale",
+        });
     }
 }
 
