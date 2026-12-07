@@ -163,6 +163,18 @@ async function findSaleStatusById(id) {
     return rows;
 }
 
+async function findSaleForConfirmation(id) {
+    const [rows] = await connection.execute(
+        `SELECT id, user_id, customer_email, status
+         FROM sales
+         WHERE id = ?
+         LIMIT 1`,
+        [id]
+    );
+
+    return rows;
+}
+
 async function markSaleInProgress(id) {
     const [result] = await connection.execute(
         `UPDATE sales
@@ -233,6 +245,7 @@ module.exports = {
     findAllSales,
     findSaleById,
     findSaleStatusById,
+    findSaleForConfirmation,
     markSaleInProgress,
     markSaleSent,
     markSaleCompleted,

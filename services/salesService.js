@@ -6,6 +6,7 @@ const {
     findSaleByOrderCode,
     createSale,
     findSaleStatusById,
+    findSaleForConfirmation,
     markSaleInProgress,
     markSaleSent,
     markSaleCompleted,
@@ -179,8 +180,6 @@ async function calcTotalsFromDb(itemsNorm) {
     };
 }
 
-
-
 async function buildItemsSnapshot(itemsNorm) {
     if (
         !itemsNorm ||
@@ -225,7 +224,6 @@ async function buildItemsSnapshot(itemsNorm) {
         };
     });
 }
-
 
 
 async function quoteSalesService(items) {
@@ -874,13 +872,14 @@ async function updateSaleStatusService(
 
 
 async function confirmSaleReceivedService(
-    id
+    id,
+    user,
+    guestEmail
 ) {
     const rows =
-        await findSaleStatusById(
+        await findSaleForConfirmation(
             id
         );
-
 
     if (
         !rows ||
@@ -892,9 +891,10 @@ async function confirmSaleReceivedService(
         };
     }
 
+    const sale = rows[0];
 
     if (
-        rows[0].status !==
+        sale.status !==
         "sent"
     ) {
         return {
@@ -903,16 +903,63 @@ async function confirmSaleReceivedService(
         };
     }
 
+    if (user?.type === "admin") {
+        return {
+            msg: "Customer account only",
+            status: 403,
+        };
+    }
+
+    if (user) {
+        if (
+            String(sale.user_id) !==
+            String(user.id)
+        ) {
+            return {
+                msg: "You cannot confirm this order",
+                status: 403,
+            };
+        }
+    } else {
+        if (sale.user_id) {
+            return {
+                msg: "Sign in to confirm this order",
+                status: 401,
+            };
+        }
+
+        const orderEmail = String(
+            sale.customer_email || ""
+        )
+            .trim()
+            .toLowerCase();
+
+        const providedEmail = String(
+            guestEmail || ""
+        )
+            .trim()
+            .toLowerCase();
+
+        if (
+            !providedEmail ||
+            providedEmail !== orderEmail
+        ) {
+            return {
+                msg: "Order email does not match",
+                status: 403,
+            };
+        }
+    }
 
     await markSaleCompleted(
         id
     );
 
-
     return {
         ok: true,
     };
 }
+
 
 async function claimSaleService(orderCode, user) {
     const code = String(orderCode || "").trim();
