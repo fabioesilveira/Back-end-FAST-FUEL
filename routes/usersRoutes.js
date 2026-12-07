@@ -32,7 +32,12 @@ router.post("/register", postUserController);
 router.post("/login", postUserLoginController);
 
 // Delete own account (logged user)
-router.delete("/removeUser", authMiddleware, removeOwnUserController, requireCustomer);
+router.delete(
+    "/removeUser",
+    authMiddleware,
+    requireCustomer,
+    removeOwnUserController
+);
 
 // Verify email
 router.get("/verify-email", verifyUserEmailController);

@@ -148,17 +148,27 @@ async function updateSaleStatusController(req, res) {
 async function confirmSaleReceivedController(req, res) {
     try {
         const { id } = req.params;
+        const { email } = req.body;
 
-        const data = await confirmSaleReceivedService(id);
+        const data = await confirmSaleReceivedService(
+            id,
+            req.user,
+            email
+        );
 
         if (data?.msg) {
-            return res.status(data.status || 400).json({ msg: data.msg });
+            return res.status(data.status || 400).json({
+                msg: data.msg,
+            });
         }
 
         return res.status(200).json(data);
     } catch (e) {
         console.error(e);
-        return res.status(500).json({ msg: "Failed to confirm received" });
+
+        return res.status(500).json({
+            msg: "Failed to confirm received",
+        });
     }
 }
 

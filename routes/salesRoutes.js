@@ -33,7 +33,11 @@ router.get("/my-orders", authMiddleware, requireCustomer, getMyOrdersController)
 router.patch("/:orderCode/claim", authMiddleware, requireCustomer, claimSaleController);
 
 // Customer
-router.patch("/:id/confirm-received", confirmSaleReceivedController);
+router.patch(
+    "/:id/confirm-received",
+    optionalAuth,
+    confirmSaleReceivedController
+);
 
 // Admin only
 router.get("/", authMiddleware, requireAdmin, getAllSalesController);
